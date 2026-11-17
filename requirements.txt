@@ -1,0 +1,4 @@
+pynput
+pystray
+pillow
+pywin32
