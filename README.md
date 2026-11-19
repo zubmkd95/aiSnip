@@ -7,7 +7,7 @@ It works like the screenshot shortcut in the Claude app for Mac, but you choose 
 ## Features
 
 - **One-button trigger:** use a mouse side button (Back or Forward), the middle button, or a single key such as F8. The button is blocked from its normal job while AI Snip is active.
-- **Drag-select overlay:** the screen freezes and dims, and your selection gets a Claude-orange border. Works across multiple monitors. Esc or right-click cancels.
+- **Drag-select overlay:** the screen freezes and dims, and your selection gets a Claude-orange border. Works across multiple monitors. Press your trigger again, Esc, or right-click to cancel.
 - **Pick your AI:** Claude, ChatGPT, Gemini, Microsoft Copilot, Perplexity, or any custom URL.
 - **Runs quietly in the background:** lives in the system tray, uses almost no CPU, and can start with Windows.
 - **Steps aside for full-screen apps:** if a game or F11 video is active, your button works normally.

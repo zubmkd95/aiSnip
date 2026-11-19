@@ -252,8 +252,9 @@ def handle(ident, down, listener):
         listener.suppress_event()
     if state.paused:
         return
-    if state.busy:
+    if state.busy:                       # overlay is open: hotkey closes it
         state.swallow.add(ident)
+        cmd_q.put(("cancel_snip",))
         listener.suppress_event()
     if cfg["pause_in_fullscreen"] and foreground_is_fullscreen():
         return                           # let the app have its normal button
@@ -287,6 +288,7 @@ def key_filter(msg, data):
 class Overlay:
     def __init__(self, root, img, origin, on_done):
         self.img, self.on_done, self.start = img, on_done, None
+        self.done = False
         vx, vy = origin
         self.W, self.H = img.size
         t = self.top = tk.Toplevel(root)
@@ -305,7 +307,7 @@ class Overlay:
 
         px, py = root.winfo_pointerx() - vx, root.winfo_pointery() - vy
         self.hint = [c.create_rectangle(0, 0, 0, 0, fill="#222", outline=""),
-                     c.create_text(px + 18, py + 22, text="Drag to select  ·  Esc to cancel",
+                     c.create_text(px + 18, py + 22, text="Drag to select  ·  press your trigger again or Esc to cancel",
                                    fill="white", anchor="w", font=("Segoe UI", 10))]
         x0, y0, x1, y1 = c.bbox(self.hint[1])
         c.coords(self.hint[0], x0 - 6, y0 - 4, x1 + 6, y1 + 4)
@@ -347,6 +349,9 @@ class Overlay:
             self.finish(self.img.crop((x0, y0, x1, y1)))
 
     def finish(self, result):
+        if self.done:
+            return
+        self.done = True
         self.top.destroy()
         self.on_done(result)
 
@@ -358,6 +363,7 @@ class App:
         self.root = tk.Tk()
         self.root.withdraw()
         self.settings = None
+        self.overlay = None
         self.pending_hotkey = None
 
         self.icon = pystray.Icon(APP_NAME, make_icon(), APP_NAME, menu=pystray.Menu(
@@ -406,13 +412,18 @@ class App:
         state.busy = True
         try:
             img = ImageGrab.grab(all_screens=True).convert("RGB")
-            Overlay(self.root, img, virtual_screen_origin(), self.snip_done)
+            self.overlay = Overlay(self.root, img, virtual_screen_origin(), self.snip_done)
         except Exception as e:
             state.busy = False
             self.notify(f"Couldn't capture the screen: {e}")
 
+    def on_cancel_snip(self):
+        if self.overlay is not None:
+            self.overlay.finish(None)
+
     def snip_done(self, img):
         state.busy = False
+        self.overlay = None
         if img is not None:
             self.deliver(img)
 
